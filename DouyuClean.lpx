@@ -1,0 +1,27 @@
+#!name=斗鱼广告清理
+#!desc=移除开屏、首页视频流、首页轮播图、直播间横幅广告，移除直播间悬浮窗。
+#!author=Singularity137
+#!homepage=https://github.com/Singularity137/loon-plugins
+#!tag=去广告
+#!loon_version=3.5.1(998)
+
+[Rule]
+URL-REGEX, "^http:\/\/linkmicschedule\.douyucdn\.cn\/im_schedule\/im_gate_list", REJECT
+AND, ((DEST-PORT, 18000), (PROTOCOL, STUN)), REJECT
+DOMAIN, stun1.douyucdn.cn, REJECT
+DOMAIN, stun1.qvb.qcloud.com, REJECT
+
+[Rewrite]
+request if ${url} ~= /^https:\/\/rtbapi\.douyucdn\.cn\/japi\/sign\/app\/getinfo/i then reject_dict(200)
+response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/japi\/entrance\/roomRes\/nc\/m\/list/i then response.json.delete(["data.pendant_a", "data.entrance_d"])
+response if ${url} ~= /^https:\/\/venus\.douyucdn\.cn\/venus\/config\/static\/update.+keyCodeSet=flow_config/i then response.json.replace(["greatGodGameSitterSwitch", "followMoreAnchorEntrance", "sdklivebanner", "homeActFloatSwitch", "bringGoodsSwitch", "qqGameSwitch"], [0, 0, 0, 0, 0, 0])
+
+
+response if ${url} ~= /^https:\/\/apiv3\.douyucdn\.cn\/mgapi\/yubanc\/api\/feed\//i && ${response.status} == 200 then response.json.jq(`if (.data.list|type)=="array" then .data.list |= map(select(.type != "ad")) else . end`)
+
+[Script]
+request if ${url} ~= /^https:\/\/rtbapi\.douyucdn\.cn\/japi\/(dyadx\/gateway\/app|sign\/app\/roomPushAd)\/getinfo/i then script("https://raw.githubusercontent.com/Singularity137/loon-plugins/main/DouyuAdFilter.js") with tag="直播间横幅广告识别分流", requires_body=true
+response if ${url} ~= /^https:\/\/apiv2\.douyucdn\.cn\/mgapi\/livenc\/home\/getRecV3/i then script("https://hub.kelee.one/js/Douyu/Douyu_remove_ads.js") with tag="移除首页轮播图和视频流广告", requires_body=true
+
+[MitM]
+hostname=rtbapi.douyucdn.cn, apiv2.douyucdn.cn, apiv3.douyucdn.cn, venus.douyucdn.cn
