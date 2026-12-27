@@ -1,23 +1,30 @@
-// 斗鱼广告识别分流
-const url = $request.url;
+// 斗鱼直播间横幅广告识别分流：请求阶段看广告位编号
+// 直播间横幅编号直接返回空广告，不发给服务器；其他编号原样放行
+const LIVE_POSIDS = ["2111445", "2113471", "2114790"];
 try {
-  if (url.indexOf("yubanc/api/feed/") !== -1) {
-    const obj = JSON.parse($response.body);
-    if (obj.data && Array.isArray(obj.data.list)) {
-      obj.data.list = obj.data.list.filter(function (i) { return i.type !== "ad"; });
-    }
-    $done({ body: JSON.stringify(obj) });
-  } else if (url.indexOf("roomPushAd") !== -1) {
-    $done({ response: { status: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ error: 0, data: [] }) } });
-  } else {
-    const body = $request.body || "";
-    let posid = "";
-    try { const o = JSON.parse(body); posid = String(o.posid || o.posId || ""); }
-    catch (e) { const m = body.match(/posid["'=:\s]+(\d+)/i); if (m) posid = m[1]; }
-    if (["2111445", "2113471"].indexOf(posid) !== -1) {
-      $done({ response: { status: 200, headers: { "Content-Type": "application/json" }, body: JSON.stringify({ error: 0, data: { list: [], adxc: { adBarSwitch: "0", adSubSwitch: "0" } } }) } });
-    } else {
-      $done({});
+  const url = $request.url || "";
+  const body = $request.body || "";
+  let posid = "";
+  if (body) {
+    try {
+      const obj = JSON.parse(body);
+      posid = String(obj.posid || obj.posId || (obj.data && obj.data.posid) || "");
+    } catch (e) {
+      const m = body.match(/posid["'=:\s]+(\d+)/i);
+      if (m) posid = m[1];
     }
   }
-} catch (e) { $done({}); }
+  if (LIVE_POSIDS.indexOf(posid) !== -1 || url.indexOf("roomPushAd") !== -1) {
+    $done({
+      response: {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ error: 0, data: { list: [], adxc: { adBarSwitch: "0", adSubSwitch: "0" } } })
+      }
+    });
+  } else {
+    $done({});
+  }
+} catch (e) {
+  $done({});
+}
