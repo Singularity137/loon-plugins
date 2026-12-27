@@ -8,3 +8,8 @@
 https://raw.githubusercontent.com/Singularity137/loon-plugins/main/DouyuClean.lpx
 
 需开启 MITM 并信任证书。
+
+## 使用说明
+
+- 用链接添加：直接使用上面的添加链接即可，不需要保留任何文件到文件夹。
+- 本地使用：插件 DouyuClean.lpx 放到 iCloud Drive/Loon/Plugins，脚本 DouyuAdFilter.js 放到 iCloud Drive/Loon/Scripts。
