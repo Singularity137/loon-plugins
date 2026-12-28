@@ -1,0 +1,17 @@
+#!name=京东开屏去广告
+#!desc=移除京东开屏广告。按响应形状识别，适配京东新版加密接口名。
+#!author=Singularity137
+#!homepage=https://github.com/Singularity137/loon-plugins
+#!tag=去广告
+#!system=iOS
+#!loon_version=3.5.1(998)
+#!icon=https://hub.kelee.one/icons/app/JD.png
+
+[Rule]
+URL-REGEX, "^http:\/\/\w{32}\.jddebug\.com\/diagnose\?", REJECT
+
+[Script]
+response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action/i then script("https://raw.githubusercontent.com/Singularity137/loon-plugins/main/JDAdFilter.js") with tag="京东开屏广告过滤", requires_body=true
+
+[MitM]
+hostname=api.m.jd.com
