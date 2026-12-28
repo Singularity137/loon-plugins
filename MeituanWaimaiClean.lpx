@@ -57,6 +57,7 @@ IP-CIDR,119.29.48.215/32,REJECT-NO-DROP,no-resolve
 IP-CIDR,42.193.128.160/32,REJECT-NO-DROP,no-resolve
 
 [Rewrite]
+response if ${url} ~= /^https?:\/\/(portal-portm|h)\.meituan\.com\/horn_ios\/mergeRequest/i && ${response.status} == 200 then response.json.jq(`if (.waimai.data.customer.shark_config?|type)=="object" then .waimai.data.customer.shark_config.shark_switch=0 | .waimai.data.customer.shark_config.shark_push_switch=0 else . end`)
 request if ${url} ~= /^https?:\/\/(httpdns|httpdnsvip|httpdnsmultiapi|httpdnsmultiapivip)\.meituan\.com\//i then reject(404)
 request if ${url} ~= /^https?:\/\/mads\.meituan\.com\/mtwmadlog/i then reject_dict(200)
 response if ${url} ~= /^https?:\/\/(wmapi|wmapi-mt)\.meituan\.com\/api\/v\d+\/(loadInfo|openscreen|startpicture)/i && ${response.status} == 200 then response.json.jq(`if (.data.startpicture?|type)=="object" then .data.startpicture={} else . end`)
