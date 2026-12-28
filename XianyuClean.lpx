@@ -1,0 +1,20 @@
+#!name=闲鱼开屏去广告
+#!desc=仅拦截闲鱼开屏广告。基于 Thelongdarkorg 闲鱼插件改新版写法。
+#!author=Singularity137
+#!homepage=https://github.com/Singularity137/loon-plugins
+#!tag=去广告, 闲鱼
+#!system=iOS
+#!loon_version=3.5.1(998)
+
+[Rule]
+AND,((DOMAIN,acs.m.goofish.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,guide-acs.m.taobao.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/acs\.m\.goofish\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.(async\.)?ads/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/guide-acs\.m\.taobao\.com\/gw\/mtop\.taobao\.wireless\.home\.splash\.awesome\.get/i then reject_dict(200)
+request if ${url} ~= /^https?:\/\/acs\.m\.taobao\.com\/gw\/mtop\.taobao\.idlecommerce\.splash\.ads/i then reject_dict(200)
+
+[MitM]
+hostname=acs.m.goofish.com, acs.m.taobao.com, guide-acs.m.taobao.com
