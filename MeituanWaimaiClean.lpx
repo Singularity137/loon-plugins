@@ -1,0 +1,25 @@
+#!name=美团外卖去广告
+#!desc=清理美团外卖开屏广告，拦截美团广告与 HTTPDNS 域名。需开启 MITM 并信任证书。
+#!author=Singularity137
+#!homepage=https://github.com/Singularity137/loon-plugins
+#!tag=去广告, 美团外卖
+#!system=iOS
+#!loon_version=3.5.1(998)
+
+[Rule]
+DOMAIN,shark-wm.sankuai.com,REJECT-NO-DROP
+DOMAIN,mads.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdns.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsvip.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsmultiapi.meituan.com,REJECT-NO-DROP
+DOMAIN,httpdnsmultiapivip.meituan.com,REJECT-NO-DROP
+DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT-NO-DROP
+DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT-NO-DROP
+DOMAIN-KEYWORD,mquic-,REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+
+[Rewrite]
+response if ${url} ~= /^https?:\/\/(wmapi|wmapi-mt)\.meituan\.com\/api\/v\d+\/loadInfo/i && ${response.status} == 200 then response.json.jq(`if (.data.startpicture?|type)=="object" then .data.startpicture={} else . end`)
+
+[MitM]
+hostname=wmapi.meituan.com, wmapi-mt.meituan.com
