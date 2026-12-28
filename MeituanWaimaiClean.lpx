@@ -1,35 +1,73 @@
 #!name=美团外卖去广告
-#!desc=清理美团外卖开屏广告，拦截广告域名与素材 IP。开屏部分参考杏九插件。
+#!desc=移除开屏、首页弹窗、信息流广告等。基于杏九 Meituan-Waimai 插件合并，脚本引用原作者。
 #!author=Singularity137
 #!homepage=https://github.com/Singularity137/loon-plugins
 #!tag=去广告, 美团外卖
 #!system=iOS
 #!loon_version=3.5.1(998)
 
+[Argument]
+hide_tab_shenquan = switch, true, tag = 隐藏底栏神券, desc = 隐藏首页底部导航栏神券标签
+hide_mine_assets = switch, true, tag = 隐藏我的资产, desc = 隐藏我的页我的资产模块
+hide_mine_wallet = switch, true, tag = 隐藏我的钱包, desc = 隐藏我的页我的钱包模块
+hide_mine_recommend = switch, true, tag = 隐藏我的更多推荐, desc = 隐藏我的页更多推荐模块
+hide_mine_favorite = switch, false, tag = 隐藏我的收藏, desc = 隐藏我的页我的收藏模块
+hide_mine_functions = switch, false, tag = 隐藏我的功能, desc = 隐藏我的页我的功能模块
+hide_mine_services = switch, false, tag = 隐藏我的服务, desc = 隐藏我的页我的服务模块
+
 [Rule]
-DOMAIN,shark-wm.sankuai.com,REJECT-NO-DROP
-DOMAIN,shark-wm.meituan.com,REJECT-NO-DROP
-DOMAIN,shark-mt.meituan.com,REJECT-NO-DROP
 DOMAIN,mads.meituan.com,REJECT-NO-DROP
+DOMAIN,shark.dianping.com,REJECT-NO-DROP
+DOMAIN,shark-wm.meituan.com,REJECT-NO-DROP
+DOMAIN,shark-wm.sankuai.com,REJECT-NO-DROP
+DOMAIN,shark-mt.meituan.com,REJECT-NO-DROP
+DOMAIN,shark-default.meituan.com,REJECT-NO-DROP
+DOMAIN,mquic-mt.meituan.com,REJECT-NO-DROP
+DOMAIN,mquic-default.meituan.com,REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,meituan.com),(DOMAIN-KEYWORD,mquic-)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,waimai.meituan.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,wmapi.meituan.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+AND,((DOMAIN-SUFFIX,waimai.meituan.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
 DOMAIN,httpdns.meituan.com,REJECT-NO-DROP
 DOMAIN,httpdnsvip.meituan.com,REJECT-NO-DROP
 DOMAIN,httpdnsmultiapi.meituan.com,REJECT-NO-DROP
 DOMAIN,httpdnsmultiapivip.meituan.com,REJECT-NO-DROP
 DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT-NO-DROP
 DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT-NO-DROP
-DOMAIN-KEYWORD,mquic-,REJECT-NO-DROP
-AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
-AND,((DOMAIN,wmapi.meituan.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+IP-CIDR,103.63.160.60/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.63.160.61/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.63.160.64/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.63.160.65/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.63.160.69/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,101.50.8.60/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,101.50.8.62/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,101.50.8.64/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,101.50.8.65/32,REJECT-NO-DROP,no-resolve
 IP-CIDR,103.37.152.97/32,REJECT-NO-DROP,no-resolve
 IP-CIDR,103.37.152.224/32,REJECT-NO-DROP,no-resolve
-IP-CIDR,103.63.160.60/32,REJECT-NO-DROP,no-resolve
-IP-CIDR,101.50.8.60/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.37.155.60/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.37.155.77/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.202.146.30/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,203.76.217.49/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,203.76.217.51/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,203.76.217.241/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,203.76.217.243/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,119.29.48.215/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,42.193.128.160/32,REJECT-NO-DROP,no-resolve
 
 [Rewrite]
+request if ${url} ~= /^https?:\/\/(httpdns|httpdnsvip|httpdnsmultiapi|httpdnsmultiapivip)\.meituan\.com\//i then reject(404)
+request if ${url} ~= /^https?:\/\/mads\.meituan\.com\/mtwmadlog/i then reject_dict(200)
 response if ${url} ~= /^https?:\/\/(wmapi|wmapi-mt)\.meituan\.com\/api\/v\d+\/(loadInfo|openscreen|startpicture)/i && ${response.status} == 200 then response.json.jq(`if (.data.startpicture?|type)=="object" then .data.startpicture={} else . end`)
 
 [Script]
 response if ${url} ~= /^https?:\/\/(portal-portm|h)\.meituan\.com\/horn_ios\/mergeRequest/i then script("https://raw.githubusercontent.com/Singularity137/loon-plugins/main/MeituanAdFilter.js") with tag="美团外卖开屏配置清理", requires_body=true
+response if ${url} ~= /^https?:\/\/wmapi\.meituan\.com\/api\/(v7\/(openscreen|startpicture|loadInfo|poi\/search\/home\/hotlabelandhistory|poi\/order\/recommedproduct)|v6\/(home\/(bottom\/(tabs|resources)|topbuoy|sidebar|second\/floor|feeds\/(rcmdboard|tabs|mainlist)|pickup\/(header|list))|channel\/feeds\/(rcmd|tabs|list)|task\/mvpcoupon\/valid)|dsp\/getwindows|home\/message\/entrance|chat\/v1\/chatbot|search\/guide\/ranks|v13\/search\/promotionwords|v12\/order\/status|v1\/wmorder\/wmOrderDetailFeed|crossShopPurchase\/detailPage|v8\/(act\/getinfo|order\/getuserorders)|v10\/user\/functions\/list|shop\/common\/feed)(\?|$)/i then script("https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js") with tag="美团外卖主接口净化", requires_body=true
+response if ${url} ~= /^https?:\/\/scapi\.waimai\.meituan\.com\/api\/(v1\/(vision\/(page|modules)\/sc-native-home2|activity\/(banner|dialog))|v12\/poi\/supermarket\/channelpage)(\?|$)/i then script("https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js") with tag="美团外卖闪购净化", requires_body=true
+response if ${url} ~= /^https?:\/\/hcapi\.waimai\.meituan\.com\/storm\/bridge\/drug-home-page\/(vision-v2|feeds|poi-list-v2)(\?|$)/i then script("https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js") with tag="美团外卖买药净化", requires_body=true
+response if ${url} ~= /^https?:\/\/i\.waimai\.meituan\.com\/i\/must-try\/(poi_list|common_info)(\?|$)/i then script("https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js") with tag="美团外卖必点榜净化", requires_body=true
+response if ${url} ~= /^https?:\/\/sqt\.meituan\.com\/(s\/gateway\/mweb\/api\/(marketingPopup\/takeout|marketingResource\/show)|booking\/api\/marketing\/rewardBanner)(\?|$)/i then script("https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js") with tag="美团外卖神抢手净化", requires_body=true
 
 [MitM]
-hostname=wmapi.meituan.com, wmapi-mt.meituan.com, portal-portm.meituan.com, h.meituan.com
+hostname=portal-portm.meituan.com, h.meituan.com, wmapi.meituan.com, wmapi-mt.meituan.com, scapi.waimai.meituan.com, hcapi.waimai.meituan.com, i.waimai.meituan.com, sqt.meituan.com, mads.meituan.com, httpdns.meituan.com, httpdnsvip.meituan.com, httpdnsmultiapi.meituan.com, httpdnsmultiapivip.meituan.com
