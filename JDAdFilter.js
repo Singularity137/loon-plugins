@@ -1,6 +1,7 @@
-// 京东开屏广告过滤（按响应形状识别，不依赖 functionId）
-// 京东新版把 functionId 加密进请求体，URL 里看不到，
-// 所以按开屏接口的响应特征识别：images 数组 + showTimesDaily。
+// 京东开屏广告过滤
+// 开屏处理逻辑参考 Hey-sayiwanna/Surge-Modules 的 JDPure 开屏部分：
+// start 接口返回 images / data / showTimesDaily，全部清空。
+// 京东新版接口名可能不在 URL 里，这里按响应形状识别，不依赖 functionId。
 (function () {
   try {
     var body = $response && $response.body;
@@ -11,17 +12,14 @@
     var changed = false;
     function clean(o) {
       if (!o || typeof o !== "object") return;
-      if (Array.isArray(o.images) && o.images.length > 0 && ("showTimesDaily" in o || "countdown" in o || "showTime" in o)) {
-        o.images = [];
-        changed = true;
-      }
-      if ("showTimesDaily" in o && o.showTimesDaily) {
-        o.showTimesDaily = 0;
-        changed = true;
-      }
+      var isSplash = Array.isArray(o.images) && ("showTimesDaily" in o || Array.isArray(o.data));
+      if (!isSplash) return;
+      if (o.images.length) { o.images = []; changed = true; }
+      if (Array.isArray(o.data) && o.data.length) { o.data = []; changed = true; }
+      if ("showTimesDaily" in o && o.showTimesDaily !== 0) { o.showTimesDaily = 0; changed = true; }
     }
     clean(obj);
-    if (obj.data && typeof obj.data === "object") clean(obj.data);
+    if (obj.data && typeof obj.data === "object" && !Array.isArray(obj.data)) clean(obj.data);
     if (obj.result && typeof obj.result === "object") clean(obj.result);
     if (changed) $done({ body: JSON.stringify(obj) });
     else $done({});
