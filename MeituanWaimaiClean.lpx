@@ -1,5 +1,5 @@
 #!name=美团外卖去广告
-#!desc=清理美团外卖开屏广告，拦截美团广告与 HTTPDNS 域名。需开启 MITM 并信任证书。
+#!desc=清理美团外卖开屏广告，拦截广告域名与素材 IP。开屏部分参考杏九插件。
 #!author=Singularity137
 #!homepage=https://github.com/Singularity137/loon-plugins
 #!tag=去广告, 美团外卖
@@ -8,6 +8,8 @@
 
 [Rule]
 DOMAIN,shark-wm.sankuai.com,REJECT-NO-DROP
+DOMAIN,shark-wm.meituan.com,REJECT-NO-DROP
+DOMAIN,shark-mt.meituan.com,REJECT-NO-DROP
 DOMAIN,mads.meituan.com,REJECT-NO-DROP
 DOMAIN,httpdns.meituan.com,REJECT-NO-DROP
 DOMAIN,httpdnsvip.meituan.com,REJECT-NO-DROP
@@ -17,9 +19,17 @@ DOMAIN,dnspod.meituan.httpdns.qcloud.com,REJECT-NO-DROP
 DOMAIN,dnspod.meituan.httpdns.start.qcloud.com,REJECT-NO-DROP
 DOMAIN-KEYWORD,mquic-,REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,meituan.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+AND,((DOMAIN,wmapi.meituan.com),(DEST-PORT,443),(NOT,((PROTOCOL,HTTPS)))),REJECT-NO-DROP
+IP-CIDR,103.37.152.97/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.37.152.224/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,103.63.160.60/32,REJECT-NO-DROP,no-resolve
+IP-CIDR,101.50.8.60/32,REJECT-NO-DROP,no-resolve
 
 [Rewrite]
-response if ${url} ~= /^https?:\/\/(wmapi|wmapi-mt)\.meituan\.com\/api\/v\d+\/loadInfo/i && ${response.status} == 200 then response.json.jq(`if (.data.startpicture?|type)=="object" then .data.startpicture={} else . end`)
+response if ${url} ~= /^https?:\/\/(wmapi|wmapi-mt)\.meituan\.com\/api\/v\d+\/(loadInfo|openscreen|startpicture)/i && ${response.status} == 200 then response.json.jq(`if (.data.startpicture?|type)=="object" then .data.startpicture={} else . end`)
+
+[Script]
+response if ${url} ~= /^https?:\/\/(portal-portm|h)\.meituan\.com\/horn_ios\/mergeRequest/i then script("https://raw.githubusercontent.com/Singularity137/loon-plugins/main/MeituanAdFilter.js") with tag="美团外卖开屏配置清理", requires_body=true
 
 [MitM]
-hostname=wmapi.meituan.com, wmapi-mt.meituan.com
+hostname=wmapi.meituan.com, wmapi-mt.meituan.com, portal-portm.meituan.com, h.meituan.com
