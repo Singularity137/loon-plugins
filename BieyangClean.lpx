@@ -1,0 +1,16 @@
+#!name=别样去广告
+#!desc=拦截别样开屏广告接口与素材预取。
+#!author=Singularity137
+#!homepage=https://github.com/Singularity137/loon-plugins
+#!tag=去广告, 别样
+#!system=iOS
+#!loon_version=3.5.1(998)
+
+[Rule]
+AND,((DOMAIN-SUFFIX,bybieyang.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
+
+[Rewrite]
+request if ${url} ~= /^https?:\/\/[^\/]*bybieyang\.com\/.*(splash|openscreen|startpicture|ad\/|advert)/i then reject_dict(200)
+
+[MitM]
+hostname=*.bybieyang.com
