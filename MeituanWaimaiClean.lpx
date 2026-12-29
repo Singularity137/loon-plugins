@@ -55,6 +55,9 @@ IP-CIDR,203.76.217.241/32,REJECT-NO-DROP,no-resolve
 IP-CIDR,203.76.217.243/32,REJECT-NO-DROP,no-resolve
 IP-CIDR,119.29.48.215/32,REJECT-NO-DROP,no-resolve
 IP-CIDR,42.193.128.160/32,REJECT-NO-DROP,no-resolve
+URL-REGEX,^https?:\/\/img\.meituan\.net\/bizad\/,REJECT-NO-DROP
+URL-REGEX,^https?:\/\/img\.meituan\.net\/dpmobile\/,REJECT-NO-DROP
+URL-REGEX,^https?:\/\/s3plus\.meituan\.net\/v1\/\w+\/brandcpt-vedio\/,REJECT-NO-DROP
 
 [Rewrite]
 response if ${url} ~= /^https?:\/\/(portal-portm|h)\.meituan\.com\/horn_ios\/mergeRequest/i && ${response.status} == 200 then response.json.jq(`if (.waimai.data.customer.shark_config?|type)=="object" then .waimai.data.customer.shark_config.shark_switch=0 | .waimai.data.customer.shark_config.shark_push_switch=0 else . end`)
@@ -71,4 +74,4 @@ response if ${url} ~= /^https?:\/\/i\.waimai\.meituan\.com\/i\/must-try\/(poi_li
 response if ${url} ~= /^https?:\/\/sqt\.meituan\.com\/(s\/gateway\/mweb\/api\/(marketingPopup\/takeout|marketingResource\/show)|booking\/api\/marketing\/rewardBanner)(\?|$)/i then script("https://raw.githubusercontent.com/xingjiu29/Meituan-Waimai/refs/heads/main/Meituan%20Waimai.js") with tag="美团外卖神抢手净化", requires_body=true
 
 [MitM]
-hostname=portal-portm.meituan.com, h.meituan.com, wmapi.meituan.com, wmapi-mt.meituan.com, scapi.waimai.meituan.com, hcapi.waimai.meituan.com, i.waimai.meituan.com, sqt.meituan.com, mads.meituan.com, httpdns.meituan.com, httpdnsvip.meituan.com, httpdnsmultiapi.meituan.com, httpdnsmultiapivip.meituan.com
+hostname=img.meituan.net, s3plus.meituan.net, portal-portm.meituan.com, h.meituan.com, wmapi.meituan.com, wmapi-mt.meituan.com, scapi.waimai.meituan.com, hcapi.waimai.meituan.com, i.waimai.meituan.com, sqt.meituan.com, mads.meituan.com, httpdns.meituan.com, httpdnsvip.meituan.com, httpdnsmultiapi.meituan.com, httpdnsmultiapivip.meituan.com
