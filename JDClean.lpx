@@ -12,6 +12,9 @@ URL-REGEX, "^http:\/\/\w{32}\.jddebug\.com\/diagnose\?", REJECT-NO-DROP
 AND,((DOMAIN-SUFFIX,jd.com),(PROTOCOL,QUIC)),REJECT-NO-DROP
 DOMAIN,dns.jd.com,REJECT-NO-DROP
 DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP
+URL-REGEX, "^https?:\/\/m\.360buyimg\.com\/mobilecms\/s1125x2436_jfs", REJECT-NO-DROP
+DOMAIN,bdsp-x.jd.com,REJECT-NO-DROP
+DOMAIN,dsp-x.jd.com,REJECT-NO-DROP
 
 [Rewrite]
 ^https?:\/\/api\.m\.jd\.com\/ header-del j-e-c J-E-C j-e-h J-E-H available-dictionary Available-Dictionary
@@ -20,4 +23,4 @@ DOMAIN,httpdns.jdcloud.com,REJECT-NO-DROP
 response if ${url} ~= /^https:\/\/api\.m\.jd\.com\/client\.action/i then script("https://raw.githubusercontent.com/Singularity137/loon-plugins/main/JDAdFilter.js") with tag="京东开屏广告过滤", requires_body=true
 
 [MitM]
-hostname=api.m.jd.com
+hostname=api.m.jd.com, m.360buyimg.com
